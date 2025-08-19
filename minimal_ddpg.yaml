@@ -1,0 +1,37 @@
+# minimal_ddpg.yaml
+defaults:
+  - _self_
+  - override /hydra/job_logging: colorlog
+
+hydra:
+  run:
+    dir: ./outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+
+training_metric: avg_displacement_error
+
+scenario_builder:
+  _target_: nuplan.planning.scenario_builder.nuplan_db.nuplan_scenario_builder.NuPlanScenarioBuilder
+  data_root: ${oc.env:NUPLAN_DATA_ROOT}
+  map_root: ${oc.env:NUPLAN_MAPS_ROOT}
+  db_files: ["nuplan_v0.1_mini"]  # Smallest dataset
+
+model:
+  _target_: nuplan.planning.training.modeling.ddpg_env_model.DDPGEnvModelWrapper
+  feature_builders:
+    - _target_: nuplan.planning.training.preprocessing.feature_builders.simple_vector_builder.SimpleVectorFeatureBuilder
+  target_builders:
+    - _target_: nuplan.planning.training.preprocessing.target_builders.ego_trajectory_target_builder.EgoTrajectoryTargetBuilder
+
+training:
+  batch_size: 8  # Small batch to reduce memory
+  epochs: 5      # Short training for testing
+  learning_rate: 1e-4
+
+planner:
+  _target_: nuplan.planning.training.modeling.ddpg_env_planner.DDPGEnvPlanner
+
+trainer:
+  gpus: 1
+  max_epochs: 5
+  limit_train_batches: 10  # Only use 10 batches per epoch
+  limit_val_batches: 5

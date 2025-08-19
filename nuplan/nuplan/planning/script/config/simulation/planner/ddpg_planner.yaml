@@ -1,0 +1,4 @@
+planner:
+  _target_: nuplan.planning.simulation.planner.ddpg_planner.DDPGPlanner
+  model_path: '<REDACTED>'
+  smoothing_window: 3

@@ -1,0 +1,28 @@
+defaults:
+  - simulation/simulation_engine: default_simulation_engine
+  - simulation/observation: box_observation
+  - simulation/ego_controller: perfect_tracking_controller
+  - planner: ddpg_straight_planner
+  - scenario_filter: Lane_changing_scenarios
+  - simulation_metric: default_metrics
+  - metric_aggregator: closed_loop_reactive_agents_weighted_average
+  - override /hydra/launcher: basic
+
+output_dir: ddpg_rl_sim_output
+job_name: simulate_ddpg_rl
+py_func: simulate
+
+use_nuboard: true
+output_to_nuboard: true
+
+nuboard_dir: ddpg_nuboard_logs
+nuboard_save_path: ${output_dir}/${job_name}/nuboard
+metric_save_path: ${output_dir}/${job_name}/metrics
+
+worker:
+  _target_: nuplan.planning.simulation.worker.worker_pool.WorkerPool
+  use_distributed: true
+
+checkpoint_path:  <REDACTED>
+
+

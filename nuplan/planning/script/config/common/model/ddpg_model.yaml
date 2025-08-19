@@ -1,0 +1,36 @@
+_target_: nuplan.planning.training.modeling.models.ddpg_model.DDPGModelWrapper
+_convert_: all
+model_name: resnet18  # model name to load from TIMM (e.g. tf_mobilenetv3_small_minimal_100, efficientnet_b3)
+pretrained: true
+
+
+future_trajectory_sampling:
+  _target_: nuplan.planning.simulation.trajectory.trajectory_sampling.TrajectorySampling
+  time_horizon: 6.0
+  num_poses: 12
+
+feature_builders:
+  - _target_: nuplan.planning.training.preprocessing.feature_builders.raster_feature_builder.RasterFeatureBuilder
+    map_features:
+      LANE: 1
+      INTERSECTION: 1.0
+      STOP_LINE: 0.5
+      CROSSWALK: 0.5
+    num_input_channels: 4
+    target_width: 224
+    target_height: 224
+    target_pixel_size: 0.5
+    ego_width: 2.297
+    ego_front_length: 4.049
+    ego_rear_length: 1.127
+    ego_longitudinal_offset: 0.0
+    baseline_path_thickness: 1
+
+target_builders:
+  - _target_: nuplan.planning.training.preprocessing.target_builders.ego_trajectory_target_builder.EgoTrajectoryTargetBuilder
+    future_trajectory_sampling: ${model.future_trajectory_sampling}
+
+actor_hidden_dim: 256
+critic_hidden_dim: 256
+state_dim: 128
+action_dim: 3

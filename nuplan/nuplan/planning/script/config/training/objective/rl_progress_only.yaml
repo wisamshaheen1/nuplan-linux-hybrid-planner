@@ -1,0 +1,5 @@
+# config/common/objective/rl_progress_only.yaml
+_target_: nuplan.planning.training.modeling.objectives.rl_progress_only_objective.RLProgressOnlyObjective
+forward_weight: 1.0
+yaw_penalty: 0.1
+weight: 1.0

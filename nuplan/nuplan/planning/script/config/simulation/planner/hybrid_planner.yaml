@@ -1,0 +1,42 @@
+#planner:
+#  _target_: nuplan.planning.simulation.planner.HybridDDPGPlanner.RLActorPlanner
+#  ckpt_path: '<REDACTED>'
+#  device: 'cpu'     # or 'cpu'
+#  horizon: 12
+#  dt: 0.5
+#  raster_w: 160
+#  raster_h: 160
+#  pixel_size: 0.2
+
+
+# Put this under your experiment config and point Hydra to it with +planner=<this file>
+planner:
+  _target_: nuplan.planning.simulation.planner.HybridDDPGPlanner.HybridDDPGPlanner
+
+  # === required ===
+  ckpt_path: '<REDACTED>'
+  device: 'cpu'
+  horizon: 12
+  dt: 0.5
+  raster_w: 160
+  raster_h: 160
+  pixel_size: 0.2
+  lane_radius_m: 100.0
+#
+#  # === runtime device ===
+#  # Use "cpu" to be robust on Ray workers without CUDA.
+#  # Set to "cuda" only if ALL workers have GPUs.
+#  device: "cpu"
+#
+#  # Must match training
+#  horizon: 12
+#  dt: 0.5
+#
+#  # Raster config (match training)
+#  raster_w: 160
+#  raster_h: 160
+#  pixel_size: 0.2
+#
+#  # Fallback rasterizer neighborhood (meters)
+#  lane_radius_m: 100.0
+#

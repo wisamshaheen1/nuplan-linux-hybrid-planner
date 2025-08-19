@@ -1,0 +1,314 @@
+### Hydra output configuration
+##hydra:
+##  run:
+##    dir: nuplan/exp/${now:%Y-%m-%d_%H-%M-%S}  # Output to nuplan/exp with timestamp
+##  sweep:
+##    dir: nuplan/exp/multirun/${now:%Y-%m-%d_%H-%M-%S}
+##  job:
+##    chdir: true  # Change working directory to the output dir
+##
+##defaults:
+##  - model: ddpg_env_model
+##  - _self_
+##
+### Required training metric
+##training_metric: avg_displacement_error
+##
+### Scenario builder configuration
+##scenario_builder:
+##  _target_: nuplan.planning.scenario_builder.nuplan_db.nuplan_scenario_builder.NuPlanScenarioBuilder
+##  data_root: ${oc.env:NUPLAN_DATA_ROOT}
+##  map_root: ${oc.env:NUPLAN_MAPS_ROOT}
+##  db_files: ["nuplan_v0.1_mini"]
+##
+### Feature builders configuration
+##feature_builders:
+##  - _target_: nuplan.planning.training.preprocessing.feature_builders.enhanced_raster_feature_builder.EnhancedRasterFeatureBuilder
+##    map_radius: 100.0
+##    resolution: 0.1
+##    num_channels: 4
+##
+### Training parameters
+##training:
+##  learning_rate: 1e-4
+##  batch_size: 32
+##  hybrid_params:
+##    initial_expert_weight: 0.7
+##    min_expert_weight: 0.2
+##    expert_decay: 0.99
+##
+### PyTorch Lightning trainer configuration
+##trainer:
+##  max_epochs: 50
+##  gpus: 1
+##  log_every_n_steps: 10
+#
+#
+#
+#hydra:
+#  run:
+#    dir: ${output_dir}
+#  output_subdir: ${output_dir}/code/hydra           # Store hydra's config breakdown here for debugging
+#  searchpath:                                       # Only <exp_dir> in these paths are discoverable
+#    - pkg://nuplan.planning.script.config.common
+#    - pkg://nuplan.planning.script.experiments      # Put experiments configs in script/experiments/<exp_dir>
+#
+#defaults:
+#  - default_experiment
+#  - default_common
+#
+#  # Trainer and callbacks
+#  - lightning: default_lightning
+#  - callbacks: default_callbacks
+#
+#  # Optimizer settings
+#  - optimizer: adam  # [adam, adamw] supported optimizers
+#  - lr_scheduler: null  # [one_cycle_lr] supported lr_schedulers
+#  - warm_up_lr_scheduler: null  # [linear_warm_up, constant_warm_up] supported warm up lr schedulers
+#
+#  # Data Loading
+#  - data_loader: default_data_loader
+#  - splitter: ???
+#
+#  # Objectives and metrics
+#  - objective: ???
+#  - training_metric: avg_displacement_error
+#  - data_augmentation: null
+#  - data_augmentation_scheduler: null  # [default_augmentation_schedulers, stepwise_augmentation_probability_scheduler, stepwise_noise_parameter_scheduler] supported data augmentation schedulers
+#  - scenario_type_weights: default_scenario_type_weights
+#
+#experiment_name: 'training'
+#objective_aggregate_mode: ??? # How to aggregate multiple objectives, can be 'mean', 'max', 'sum'
+#
+## Cache parameters
+#cache:
+#  cache_path: ${oc.env:NUPLAN_EXP_ROOT}/cache         # Local/remote path to store all preprocessed artifacts from the data pipeline
+#  use_cache_without_dataset: false                    # Load all existing features from a local/remote cache without loading the dataset
+#  force_feature_computation: false                    # Recompute features even if a cache exists
+#  cleanup_cache: false                                # Cleanup cached data in the cache_path, this ensures that new data are generated if the same cache_path is passed
+#
+## Mandatory parameters
+#py_func: ???                                          # Function to be run inside main (can be "train", "test", "cache")
+
+
+
+# default_training.yaml
+# default_training.yaml
+#defaults:
+#  - _self_
+#  - override /model: ddpg_env_model
+##  - override /training: ddpg_env_training
+##  - override /planner: ddpg_env_planner
+#  - override /objective: rl_progress_only
+#  - override /splitter: nuplan
+##  - override /scenario_filter: Lane_changing_scenarios
+#seed: 42
+#gpu: true
+#enable_profiling: false
+#logger_level: info
+#logger_format_string: '[%(asctime)s][%(levelname)s] %(message)s'
+#output_dir: ${oc.env:NUPLAN_EXP_ROOT}/ddpg_env_training/${now:%Y-%m-%d_%H-%M-%S}
+#log_config: true
+#experiment: ddpg_lanechange
+#group: ddpg_rl
+#hydra:
+#  run:
+#    dir: ./outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+#  output_subdir: ${hydra:run.dir}/hydra
+#  searchpath:
+#    - pkg://nuplan.planning.script.config.common
+#    - pkg://nuplan.planning.script.config.training
+#
+## Mandatory parameters
+#job_name: ddpg_env_training_lanechange
+#py_func: train
+#experiment_name: 'ddpg_training'
+#objective_aggregate_mode: mean
+#
+## Metrics configuration - all metrics
+#training_metric:
+#  - agents_avg_displacement_error
+#  - agents_avg_heading_error
+#  - agents_final_displacement_error
+#  - agents_final_heading_error
+#  - avg_displacement_error
+#  - avg_heading_error
+#  - final_displacement_error
+#  - final_heading_error
+#
+## Scenario builder configuration
+#scenario_builder:
+#  _target_: nuplan.planning.scenario_builder.nuplan_db.nuplan_scenario_builder.NuPlanScenarioBuilder
+#  data_root: ${oc.env:NUPLAN_DATA_ROOT}
+#  map_root: ${oc.env:NUPLAN_MAPS_ROOT}
+#  db_files: ["nuplan_v0.1_mini"]  # Start with mini dataset
+#
+## Scenario filter - lane changing only
+#scenario_filter:
+#  _target_: nuplan.planning.scenario_builder.scenario_filter.Lane_changing_scenarios
+#  min_lane_change_length: 20.0  # Minimum lane change distance in meters
+#  scenario_types: ["lane_change"]  # Only lane change scenarios
+
+# Feature builders configuration
+#feature_builders:
+#  - _target_: nuplan.planning.training.preprocessing.feature_builders.enhanced_raster_feature_builder.EnhancedRasterFeatureBuilder
+#    map_features: ["LANE", "INTERSECTION", "STOP_LINE"]
+##    map_feature_radius: 50
+#    ego_center_in_image: [0.25, 0.5]
+#    pixel_size: [0.2, 0.2]
+#    output_image_size: [224, 224]
+#    num_input_channels: 4
+#    render_ego: true
+
+
+
+# Target builders configuration
+#target_builders:
+#  - _target_: nuplan.planning.training.preprocessing.target_builders.ego_trajectory_target_builder.EgoTrajectoryTargetBuilder
+#    future_trajectory_sampling:
+#      time_horizon: 8.0
+#      step_interval: 0.5
+
+# Training parameters
+#training:
+#  batch_size: 32  # Your requested batch size
+#  epochs: 50      # Number of epochs
+#  learning_rate: 1e-4
+#  buffer_size: 100000  # Replay buffer size
+#  exploration_noise: 0.2  # Exploration noise
+
+# Model parameters
+#model:
+#  actor_hidden_dims: [256, 256]
+#  critic_hidden_dims: [256, 256]
+#  state_dim: 256
+#  action_dim: 2
+
+#
+
+
+
+
+# fixed_default_training.yaml
+defaults:
+  - _self_
+  - override /model: ddpg_env_model
+  - override /objective: rl_progress_only
+  - override /splitter: nuplan
+
+# Basic configuration
+seed: 42
+gpu: true
+enable_profiling: false
+logger_level: info
+logger_format_string: '[%(asctime)s][%(levelname)s] %(message)s'
+output_dir: ${oc.env:NUPLAN_EXP_ROOT}/ddpg_env_training/${now:%Y-%m-%d_%H-%M-%S}
+log_config: true
+experiment: ddpg_lanechange
+group: ddpg_rl
+
+# Hydra configuration
+hydra:
+  run:
+    dir: ./outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  output_subdir: ${hydra:run.dir}/hydra
+  searchpath:
+    - pkg://nuplan.planning.script.config.common
+    - pkg://nuplan.planning.script.config.training
+
+# Mandatory parameters
+job_name: ddpg_env_training_lanechange
+py_func: train
+experiment_name: 'ddpg_training'
+objective_aggregate_mode: mean
+
+# Training metrics
+training_metric:
+  - avg_displacement_error
+  - avg_heading_error
+  - final_displacement_error
+  - final_heading_error
+
+# Scenario builder configuration
+scenario_builder:
+  _target_: nuplan.planning.scenario_builder.nuplan_db.nuplan_scenario_builder.NuPlanScenarioBuilder
+  data_root: ${oc.env:NUPLAN_DATA_ROOT}
+  map_root: ${oc.env:NUPLAN_MAPS_ROOT}
+  db_files: ["nuplan_v0.1_mini"]
+
+# Feature builders - FIXED: Added builder_name
+feature_builders:
+  - _target_: nuplan.planning.training.preprocessing.feature_builders.raster_feature_builder.RasterFeatureBuilder
+    builder_name: raster  # THIS WAS MISSING
+    map_features:
+      LANE: 1
+      INTERSECTION: 2
+      STOP_LINE: 3
+    num_input_channels: 4
+    target_width: 224
+    target_height: 224
+    target_pixel_size: 0.2
+    ego_width: 2.0
+    ego_front_length: 4.0
+    ego_rear_length: 1.0
+    ego_longitudinal_offset: 0.25
+    baseline_path_thickness: 1
+
+# Target builders - FIXED: Added builder_name
+target_builders:
+  - _target_: nuplan.planning.training.preprocessing.target_builders.ego_trajectory_target_builder.EgoTrajectoryTargetBuilder
+    builder_name: ego_trajectory  # THIS WAS MISSING
+    future_trajectory_sampling:
+      time_horizon: 8.0
+      step_interval: 0.5
+      num_poses: 16
+
+# Model configuration - FIXED: Removed duplicate feature_builders
+model:
+  _target_: nuplan.planning.training.modeling.models.ddpg_env_model.DDPGEnvModelWrapper
+
+  future_trajectory_sampling:
+    _target_: nuplan.planning.simulation.trajectory.trajectory_sampling.TrajectorySampling
+    time_horizon: 8.0
+    num_poses: 16
+  num_input_channels: 4
+  pretrained: true
+  kinematics_dim: 3
+  agent_dim: 4
+  max_agents: 10
+
+# Training parameters
+training:
+  batch_size: 32
+  epochs: 50
+  lr: 3e-4
+
+# PyTorch Lightning trainer
+lightning:
+  trainer:
+    params:
+      accelerator: gpu
+      devices: 1
+      max_epochs: 50
+      log_every_n_steps: 10
+    overfitting:
+      enable: false
+
+# Cache configuration
+cache:
+  cache_path: ${oc.env:NUPLAN_EXP_ROOT}/cache
+  use_cache_without_dataset: false
+  force_feature_computation: false
+  cleanup_cache: false
+
+# Planner parameters
+planner:
+  action_low: [-1.0, -5.0]
+  action_high: [1.0, 5.0]
+  max_path_length: 8
+
+# Reward function
+reward_fn:
+  progress_weight: 1.0
+  lane_change_bonus: 5.0
+  comfort_weight: -0.1

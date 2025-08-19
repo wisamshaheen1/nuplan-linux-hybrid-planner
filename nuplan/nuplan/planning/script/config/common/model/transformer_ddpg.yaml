@@ -1,0 +1,47 @@
+_target_: nuplan.planning.training.modeling.models.transformer_ddpg.TransformerDDPGWrapper
+_convert_: 'all'
+
+# Model Architecture
+input_dim: 256
+num_heads: 8
+num_layers: 4
+
+# Raster Projection Parameters
+raster_proj:
+  in_channels: 4      # Number of input channels (RGB + semantic)
+  out_channels: 256   # Should match input_dim
+  kernel_size: 16
+  stride: 16
+
+# Feature Builders
+feature_builders:
+  - _target_: nuplan.planning.training.preprocessing.feature_builders.enhanced_raster_feature_builder.EnhancedRasterFeatureBuilder
+    map_radius: 100.0    # [m] Map rendering radius around ego
+    resolution: 0.1      # [m/pixel] Raster resolution
+    num_channels: 4      # RGB + semantic channels
+
+# Target Builder
+target_builders:
+  - _target_: nuplan.planning.training.preprocessing.target_builders.ego_trajectory_builder.EgoTrajectoryTargetBuilder
+
+# Parameters for past trajectory
+past_trajectory_sampling:
+  _target_: nuplan.planning.simulation.trajectory.trajectory_sampling.TrajectorySampling
+  _convert_: 'all'
+  num_poses: 4       # past trajectory poses
+  time_horizon: 1.5  # [s] time horizon of past trajectory
+
+# Parameters for predicted trajectory
+future_trajectory_sampling:
+  _target_: nuplan.planning.simulation.trajectory.trajectory_sampling.TrajectorySampling
+  _convert_: 'all'
+  num_poses: 12      # target future poses
+  time_horizon: 6.0  # [s] time horizon of future poses
+
+# Training Parameters (optional - can be in separate config)
+training:
+  initial_expert_weight: 0.7
+  min_expert_weight: 0.2
+  expert_decay: 0.99
+  learning_rate: 1e-4
+  batch_size: 32

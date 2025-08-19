@@ -1,0 +1,27 @@
+_target_: nuplan.planning.scenario_builder.scenario_filter.ScenarioFilter
+_convert_: 'all'
+
+scenario_types:
+  - changing_lane_to_right
+  - changing_lane_to_left
+  - following_lane_with_lead
+  - following_lane_without_lead
+  - changing_lane
+
+scenario_tokens: null
+
+log_names: null
+map_names: null
+
+num_scenarios_per_type: null
+limit_total_scenarios: 0.1
+
+timestamp_threshold_s: null
+ego_displacement_minimum_m: null
+ego_start_speed_threshold: null
+ego_stop_speed_threshold: null
+speed_noise_tolerance: null
+
+expand_scenarios: false
+remove_invalid_goals: true
+shuffle: true

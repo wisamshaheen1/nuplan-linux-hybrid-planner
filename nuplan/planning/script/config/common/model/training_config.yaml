@@ -1,0 +1,24 @@
+# Main training config
+data_root: <REDACTED>
+map_root: <REDACTED>
+db_files: [nuplan_v1.1_mini]
+
+feature_builders:
+  - builder_name: "enhanced_raster"
+    params:
+      map_radius: 100.0
+      resolution: 0.1
+      num_channels: 4
+
+training:
+  learning_rate: 1e-4
+  batch_size: 32
+  hybrid_params:
+    initial_expert_weight: 0.7
+    min_expert_weight: 0.2
+    expert_decay: 0.99
+
+trainer:
+  max_epochs: 50
+  gpus: 1
+  log_every_n_steps: 10

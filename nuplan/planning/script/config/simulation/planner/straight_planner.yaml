@@ -1,0 +1,6 @@
+planner:
+  _target_:  nuplan.planning.simulation.planner.DDPGStraightPlanner.DDPGStraightPlanner
+#  _convert_: 'all'
+
+  actor_path: '<REDACTED>'
+  critic_path: '<REDACTED>'

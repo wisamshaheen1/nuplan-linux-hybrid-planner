@@ -1,0 +1,5 @@
+planner:
+  _target_: nuplan.planning.simulation.planner.DDPGStraightPlanner.DDPGStrightPlanner
+  model_path: '<REDACTED>'
+  use_gpu: true
+  max_lanes: 50

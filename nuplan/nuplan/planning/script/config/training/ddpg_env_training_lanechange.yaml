@@ -1,0 +1,23 @@
+# ddpg_env_training_lanechange.yaml
+_target_: nuplan.planning.training.modeling.ddpg_env_trainer.DDPGEnvLightningModule
+lr: 3e-4
+
+job_name: ddpg_env_training_lanechange
+py_func: train
+objective_aggregate_mode: mean
+training_metric: avg_displacement_error
+
+# FIXED OVERRIDES - removed "/" prefix and added package paths
+defaults:
+  - model@model: ddpg_env_model
+  - training@training: ddpg_env_training
+  - planner@planner: ddpg_env_planner
+  - objective@objective: rl_progress_only
+  - splitter@splitter: nuplan
+  - scenario_filter@scenario_filter: Lane_changing_scenarios
+  - _self_
+
+# Add these critical parameters
+hydra:
+  searchpath:
+    - file://planning/script/config/  # Path to your custom configs

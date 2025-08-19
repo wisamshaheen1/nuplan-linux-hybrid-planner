@@ -1,0 +1,63 @@
+hydra:
+  run:
+    dir: ${output_dir}
+  output_subdir: ${output_dir}/code/hydra                       # Store hydra's config breakdown here for debugging
+  searchpath:                                                   # Only <exp_dir> in these paths are discoverable
+    - pkg://nuplan.planning.script.config.common
+    - pkg://nuplan.planning.script.experiments                  # Put experiments configs in script/experiments/<exp_dir>
+
+defaults:
+  # Add ungrouped items
+  - default_experiment
+  - default_common
+  - default_submission
+
+  - simulation_metric:
+      - default_metrics
+  - callback:
+      - simulation_log_callback
+  - main_callback:
+      - time_callback
+      - metric_file_callback
+      - metric_aggregator_callback
+      - metric_summary_callback
+  - splitter: nuplan
+
+  # Hyperparameters need to be specified
+  - observation: null
+  - ego_controller: null
+  - planner: null
+  - simulation_time_controller: step_simulation_time_controller
+  - metric_aggregator:
+      - default_weighted_average
+
+  - override hydra/job_logging: none                            # Disable hydra's logging
+  - override hydra/hydra_logging: none                          # Disable hydra's logging
+
+
+experiment_name: ddpg_straight_planner
+simulation_log_main_path: null
+planner:
+  _target_: nuplan.planning.simulation.planner.DDPGStraightPlanner.DDPGStraightPlanner
+  actor_path: <REDACTED>
+  critic_path: <REDACTED>
+
+simulation:
+  scenario_builder: nuplan_mini
+  scenario_filter: Lane_changing_scenarios
+  worker:
+    use_process_pool: false
+    max_workers: 4
+
+
+metric_aggregator: closed_loop_reactive_agents_weighted_average
+metrics:
+  - metric: ego_acceleration
+  - metric: ego_jerk
+  - metric: ego_lat_acceleration
+  - metric: ego_progress
+  - metric: off_route
+  - metric: collision
+
+output_dir: <REDACTED>
+log_dir: <REDACTED>

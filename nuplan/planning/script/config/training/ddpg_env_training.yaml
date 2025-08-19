@@ -1,0 +1,7 @@
+# config/training/ddpg_env_training.yaml
+_target_: nuplan.planning.training.training.Training
+batch_size: 32
+num_workers: 8
+optimizer:
+  _target_: torch.optim.Adam
+  lr: 3e-4

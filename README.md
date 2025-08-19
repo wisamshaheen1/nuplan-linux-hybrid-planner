@@ -22,8 +22,8 @@ It builds on the official nuPlan devkit but extends it with reinforcement learni
 
 ### 1. Clone repository
 ```bash
-git clone https://github.com/wisamshaheen1/newLinuxNuplan.git
-cd newLinuxNuplan
+git clone https://github.com/wisamshaheen1/nuplan-linux-hybrid-planner.git
+cd nuplan-linux-hybrid-planner
 ````
 
 ### 2. Create conda environment
